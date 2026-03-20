@@ -17,7 +17,7 @@ esphome:
     then:
       media_player.play_media:
         id: external_media_player
-        media_url: file://startup_sync_sound
+        media_url: audio-file://startup_sync_sound
 
 media_source:
   - platform: file
@@ -30,7 +30,8 @@ media_source:
 
 media_player:
   - id: !extend external_media_player
+    media_pipeline:
+      sources:
+        - file_source
     sources:
-      - http_source
-      - sendspin_source
       - file_source
