@@ -52,6 +52,7 @@ http_request:
 media_source:
   - platform: sendspin
     id: sendspin_source
+    fixed_delay: 480 microseconds
   - platform: http_request
     id: http_announcement_source
     buffer_size: 250000
