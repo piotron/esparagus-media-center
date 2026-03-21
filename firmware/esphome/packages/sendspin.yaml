@@ -50,7 +50,7 @@ sendspin:
 media_source:
   - platform: sendspin
     id: sendspin_source
-    fixed_delay: 480 microseconds
+    fixed_delay: 229 microseconds
   - platform: audio_file
     id: announcement_source
 

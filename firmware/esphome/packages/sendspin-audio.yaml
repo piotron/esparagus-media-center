@@ -22,7 +22,7 @@ speaker:
     dac_type: external
     channel: stereo
     timeout: never
-    buffer_duration: 100ms
+    buffer_duration: 150ms
 
   - platform: mixer
     id: mixer_speaker_id
