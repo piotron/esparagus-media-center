@@ -9,15 +9,18 @@
 # ============================================================
 
 external_components:
-  # Sendspin is not yet merged into ESPHome, pull from open PR
   # https://github.com/esphome/esphome/pull/14933 (replaces PR#12284)
   - source: github://pr#14933
     components: [ const, generic_image, media_source, sendspin ]
     refresh: 24h
-
-  # The following components are available in ESPHome 2026.3.0:
-  # mixer, resampler, audio, media_player, mdns, runtime_image,
-  # speaker_source, http_request, file
+  # http_request media_source platform not yet in ESPHome release
+  # Using same ref as VPE PR#562
+  - source:
+      type: git
+      url: https://github.com/esphome/esphome
+      ref: ff8ce89556748509d7ee8724e12d9d43d3c8c1e8
+    refresh: 0s
+    components: [ http_request ]
   
 globals:
   - id: current_volume
@@ -26,8 +29,6 @@ globals:
   - id: announcement_triggered
     type: bool
     initial_value: 'false'
-
-http_request:
 
 text_sensor:
   - platform: sendspin
@@ -46,12 +47,14 @@ sendspin:
   id: sendspin_hub
   task_stack_in_psram: ${task_stack_in_psram}
 
+http_request:
+
 media_source:
   - platform: sendspin
     id: sendspin_source
   - platform: http_request
-    id: http_source
-    buffer_size: 200000
+    id: http_announcement_source
+    buffer_size: 250000
 
 media_player:
   - platform: sendspin
@@ -60,27 +63,21 @@ media_player:
   - platform: speaker_source
     id: external_media_player
     name: "${friendly_name} Player"
-    announcement_speaker: announcement_resampling_speaker
-    media_speaker: media_resampling_speaker
-    announcement_pipeline:
-      format: FLAC
-      num_channels: 1
-      sample_rate: 48000
-      speaker: announcement_resampling_speaker
-      sources:
-        - http_source
     media_pipeline:
       format: FLAC
       num_channels: 2
       sample_rate: 48000
-      speaker: media_resampling_speaker
+      speaker: media_mixer_input
       sources:
-        - http_source
         - sendspin_source
+    announcement_pipeline:
+      format: FLAC
+      num_channels: 1
+      sample_rate: 48000
+      speaker: announcement_mixer_input
+      sources:
+        - http_announcement_source
     volume_increment: 0.05
-    sources:
-      - http_source
-      - sendspin_source
 
     on_announcement:
       - if:

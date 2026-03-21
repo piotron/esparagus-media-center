@@ -35,14 +35,5 @@ speaker:
       - id: media_mixer_input
         timeout: never
 
-  - platform: resampler
-    id: media_resampling_speaker
-    output_speaker: media_mixer_input
-    sample_rate: 48000
-    bits_per_sample: 16
-
-  - platform: resampler
-    id: announcement_resampling_speaker
-    output_speaker: announcement_mixer_input
-    sample_rate: 48000
-    bits_per_sample: 16
+  # Resamplers removed - speaker_source pipelines handle format conversion
+  # Pipeline output goes directly to mixer inputs
