@@ -24,15 +24,13 @@ speaker:
     timeout: never
     buffer_duration: 200ms
 
-  # Mixer and resamplers removed — single pipeline outputs directly to I2S speaker
-  # Re-enable mixer when announcement pipeline is restored
-  # - platform: mixer
-  #   id: mixer_speaker_id
-  #   output_speaker: i2s_speaker_id
-  #   num_channels: 2
-  #   task_stack_in_psram: ${task_stack_in_psram}
-  #   source_speakers:
-  #     - id: announcement_mixer_input
-  #       timeout: never
-  #     - id: media_mixer_input
-  #       timeout: never
+  - platform: mixer
+    id: mixer_speaker_id
+    output_speaker: i2s_speaker_id
+    num_channels: 2
+    task_stack_in_psram: ${task_stack_in_psram}
+    source_speakers:
+      - id: announcement_mixer_input
+        timeout: never
+      - id: media_mixer_input
+        timeout: never

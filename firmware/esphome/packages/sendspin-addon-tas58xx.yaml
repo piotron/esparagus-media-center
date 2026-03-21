@@ -15,9 +15,11 @@ esphome:
   on_boot:
     priority: 220.0
     then:
-      media_player.play_media:
-        id: external_media_player
-        media_url: audio-file://startup_sync_sound
+      # DAC always connected — enable static delay adjustment for sendspin sync
+      - sendspin.media_source.enable_static_delay_adjustment:
+      - media_player.play_media:
+          id: external_media_player
+          media_url: audio-file://startup_sync_sound
 
 audio_file:
   - id: startup_sync_sound
@@ -31,6 +33,6 @@ media_source:
 
 media_player:
   - id: !extend external_media_player
-    media_pipeline:
+    announcement_pipeline:
       sources:
         - file_source

@@ -22,13 +22,6 @@ external_components:
     refresh: 24h
     components: [ http_request ]
   
-globals:
-  - id: current_volume
-    type: float
-    initial_value: '0.2'
-  - id: announcement_triggered
-    type: bool
-    initial_value: 'false'
 
 text_sensor:
   - platform: sendspin
@@ -43,16 +36,27 @@ text_sensor:
     type: album
     name: Album
 
+http_request:
+  buffer_size_rx: 3072
+
 sendspin:
   id: sendspin_hub
   task_stack_in_psram: ${task_stack_in_psram}
 
 media_source:
+  # Control source (no delay) - used by sendspin group media player
   - platform: sendspin
     id: sendspin_source
+  # Media source (with DAC-specific delay) - used for synchronized audio playback
+  - platform: sendspin
+    id: sendspin_media_source
     fixed_delay: 229 microseconds
-  # - platform: audio_file
-  #   id: announcement_source
+  - platform: http_request
+    id: http_announcement_source
+    buffer_size: 250000
+  - platform: http_request
+    id: http_media_source
+    buffer_size: 500000
 
 # Only necessary for controlling a Sendspin group. It does not play synchronized audio!
 media_player:
@@ -63,80 +67,36 @@ media_player:
   - platform: speaker_source
     id: external_media_player
     name: "${friendly_name} Player"
+    announcement_pipeline:
+      format: FLAC
+      num_channels: 1
+      sample_rate: 48000
+      speaker: announcement_mixer_input
+      sources:
+        - http_announcement_source
     media_pipeline:
       format: FLAC
       num_channels: 2
       sample_rate: 48000
-      speaker: i2s_speaker_id
+      speaker: media_mixer_input
       sources:
-        - sendspin_source
+        - http_media_source
+        - sendspin_media_source
     volume_increment: 0.05
-
-    # announcement_pipeline:
-    #   speaker: announcement_mixer_input
-    #   sources:
-    #     - announcement_source
-
-    # on_announcement:
-    #   - if:
-    #       condition:
-    #         - lambda: return (!id(announcement_triggered));
-    #       then:
-    #         - lambda: |-
-    #             id(announcement_triggered) = true;
-    #             id(current_volume) = id(external_media_player).volume;
-    #         - light.turn_on:
-    #             id: rgb_front_led
-    #             blue: 100%
-    #             red: 0%
-    #             green: 100%
-    #             brightness: 50%
-    #         - mixer_speaker.apply_ducking:
-    #               id: media_mixer_input
-    #               decibel_reduction: 40
-    #               duration: 0.0s
-    #         - wait_until:
-    #             media_player.is_announcing: external_media_player
-    #         - delay: 0.75s
-    #         - media_player.volume_set:
-    #             id: external_media_player
-    #             volume: !lambda "return id(announce_volume).state / 100.0;"
-    #         - wait_until:
-    #             - not:
-    #                 media_player.is_announcing: external_media_player
-    #         - mixer_speaker.apply_ducking:
-    #                   id: media_mixer_input
-    #                   decibel_reduction: 0
-    #                   duration: 1.0s
-    #         - media_player.volume_set:
-    #             id: external_media_player
-    #             volume: !lambda "return id(current_volume);"
-    #         - light.turn_off:
-    #             id: rgb_front_led
-    #         - lambda: id(announcement_triggered) = false;
-
-    # on_state:
-    #   if:
-    #     condition:
-    #       and:
-    #         - lambda: return (!id(announcement_triggered));
-    #         - not:
-    #             media_player.is_announcing: external_media_player
-    #     then:
-    #       - mixer_speaker.apply_ducking:
-    #           id: media_mixer_input
-    #           decibel_reduction: 0
-    #           duration: 1.0s
-
-# number:
-#   - platform: template
-#     name: ${friendly_name} Announce Volume
-#     id: announce_volume
-#     icon: mdi:volume-source
-#     unit_of_measurement: "%"
-#     min_value: 0
-#     max_value: 100
-#     step: 1
-#     restore_value: true
-#     initial_value: 50
-#     optimistic: true
+    volume_min: 0.1
+    volume_max: 0.85
+    on_announcement:
+      - mixer_speaker.apply_ducking:
+          id: media_mixer_input
+          decibel_reduction: 20
+          duration: 0.0s
+    on_state:
+      if:
+        condition:
+          not:
+            media_player.is_announcing: external_media_player
+        then:
+          - mixer_speaker.apply_ducking:
+              id: media_mixer_input
+              decibel_reduction: 0
+              duration: 1.0s
