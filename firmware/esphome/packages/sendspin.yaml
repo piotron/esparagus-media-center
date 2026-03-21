@@ -64,6 +64,9 @@ media_player:
     id: external_media_player
     name: "${friendly_name} Player"
     media_pipeline:
+      format: FLAC
+      num_channels: 2
+      sample_rate: 48000
       speaker: i2s_speaker_id
       sources:
         - sendspin_source
