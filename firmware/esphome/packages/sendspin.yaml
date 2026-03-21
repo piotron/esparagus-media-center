@@ -9,18 +9,21 @@
 # ============================================================
 
 external_components:
-  # https://github.com/esphome/esphome/pull/14933 (replaces PR#12284)
-  - source: github://pr#14933
-    components: [ const, generic_image, media_source, sendspin ]
-    refresh: 24h
-  # http_request media_source platform not yet in ESPHome release or dev
-  # Using kahrendt's fork (http-request-media-source branch)
+  # Sendspin + media_source from kahrendt's fork (PR#14933)
+  # Pinned to VPE esphome-2026.3-updates commit
   - source:
       type: git
       url: https://github.com/kahrendt/esphome
-      ref: http-request-media-source
-    refresh: 24h
+      ref: 890e33f99af2c2ea15dc74c3ec4cf32d25203526
+    components: [ const, media_source, sendspin ]
+    refresh: 0s
+  # http_request with media_source platform
+  - source:
+      type: git
+      url: https://github.com/esphome/esphome
+      ref: ff8ce89556748509d7ee8724e12d9d43d3c8c1e8
     components: [ http_request ]
+    refresh: 0s
   
 
 text_sensor:
