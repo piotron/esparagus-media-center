@@ -13,13 +13,13 @@ external_components:
   - source: github://pr#14933
     components: [ const, generic_image, media_source, sendspin ]
     refresh: 24h
-  # http_request media_source platform not yet in ESPHome release
-  # Using same ref as VPE PR#562
+  # http_request media_source platform not yet in ESPHome release or dev
+  # Using kahrendt's fork (http-request-media-source branch)
   - source:
       type: git
-      url: https://github.com/esphome/esphome
-      ref: ff8ce89556748509d7ee8724e12d9d43d3c8c1e8
-    refresh: 0s
+      url: https://github.com/kahrendt/esphome
+      ref: http-request-media-source
+    refresh: 24h
     components: [ http_request ]
   
 globals:
