@@ -22,7 +22,7 @@ speaker:
     dac_type: external
     channel: stereo
     timeout: never
-    buffer_duration: 150ms
+    buffer_duration: 200ms
 
   # Mixer and resamplers removed — single pipeline outputs directly to I2S speaker
   # Re-enable mixer when announcement pipeline is restored
