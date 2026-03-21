@@ -13,14 +13,14 @@ external_components:
   - source: github://pr#14933
     components: [ const, generic_image, media_source, sendspin ]
     refresh: 24h
-  # http_request media_source platform not yet in ESPHome release or dev
-  # Using kahrendt's fork (http-request-media-source branch)
-  - source:
-      type: git
-      url: https://github.com/kahrendt/esphome
-      ref: http-request-media-source
-    refresh: 24h
-    components: [ http_request ]
+  # # http_request media_source platform not yet in ESPHome release or dev
+  # # Using kahrendt's fork (http-request-media-source branch)
+  # - source:
+  #     type: git
+  #     url: https://github.com/kahrendt/esphome
+  #     ref: http-request-media-source
+  #   refresh: 24h
+  #   components: [ http_request ]
   
 globals:
   - id: current_volume
@@ -47,15 +47,12 @@ sendspin:
   id: sendspin_hub
   task_stack_in_psram: ${task_stack_in_psram}
 
-http_request:
-
 media_source:
   - platform: sendspin
     id: sendspin_source
     fixed_delay: 480 microseconds
-  - platform: http_request
-    id: http_announcement_source
-    buffer_size: 250000
+  - platform: audio_file
+    id: announcement_source
 
 media_player:
   - platform: sendspin
@@ -77,7 +74,7 @@ media_player:
       sample_rate: 48000
       speaker: announcement_mixer_input
       sources:
-        - http_announcement_source
+        - announcement_source
     volume_increment: 0.05
 
     on_announcement:
