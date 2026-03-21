@@ -51,92 +51,89 @@ media_source:
   - platform: sendspin
     id: sendspin_source
     fixed_delay: 229 microseconds
-  - platform: audio_file
-    id: announcement_source
+  # - platform: audio_file
+  #   id: announcement_source
 
+# Only necessary for controlling a Sendspin group. It does not play synchronized audio!
 media_player:
   - platform: sendspin
     id: sendspin_group_media_player
 
+# Necessary for playing synchronized audio and controlling the Sendspin group
   - platform: speaker_source
     id: external_media_player
     name: "${friendly_name} Player"
     media_pipeline:
-      format: FLAC
-      num_channels: 2
-      sample_rate: 48000
-      speaker: media_mixer_input
+      speaker: i2s_speaker_id
       sources:
         - sendspin_source
-    announcement_pipeline:
-      format: FLAC
-      num_channels: 1
-      sample_rate: 48000
-      speaker: announcement_mixer_input
-      sources:
-        - announcement_source
     volume_increment: 0.05
 
-    on_announcement:
-      - if:
-          condition:
-            - lambda: return (!id(announcement_triggered));
-          then:
-            - lambda: |-
-                id(announcement_triggered) = true;
-                id(current_volume) = id(external_media_player).volume;
-            - light.turn_on:
-                id: rgb_front_led
-                blue: 100%
-                red: 0%
-                green: 100%
-                brightness: 50%
-            - mixer_speaker.apply_ducking:
-                  id: media_mixer_input
-                  decibel_reduction: 40
-                  duration: 0.0s
-            - wait_until:
-                media_player.is_announcing: external_media_player
-            - delay: 0.75s
-            - media_player.volume_set:
-                id: external_media_player
-                volume: !lambda "return id(announce_volume).state / 100.0;"
-            - wait_until:
-                - not:
-                    media_player.is_announcing: external_media_player
-            - mixer_speaker.apply_ducking:
-                      id: media_mixer_input
-                      decibel_reduction: 0
-                      duration: 1.0s
-            - media_player.volume_set:
-                id: external_media_player
-                volume: !lambda "return id(current_volume);"
-            - light.turn_off:
-                id: rgb_front_led
-            - lambda: id(announcement_triggered) = false;
+    # announcement_pipeline:
+    #   speaker: announcement_mixer_input
+    #   sources:
+    #     - announcement_source
 
-    on_state:
-      if:
-        condition:
-          and:
-            - lambda: return (!id(announcement_triggered));
-            - not:
-                media_player.is_announcing: external_media_player
-        then:
-          - mixer_speaker.apply_ducking:
-              id: media_mixer_input
-              decibel_reduction: 0
-              duration: 1.0s
+    # on_announcement:
+    #   - if:
+    #       condition:
+    #         - lambda: return (!id(announcement_triggered));
+    #       then:
+    #         - lambda: |-
+    #             id(announcement_triggered) = true;
+    #             id(current_volume) = id(external_media_player).volume;
+    #         - light.turn_on:
+    #             id: rgb_front_led
+    #             blue: 100%
+    #             red: 0%
+    #             green: 100%
+    #             brightness: 50%
+    #         - mixer_speaker.apply_ducking:
+    #               id: media_mixer_input
+    #               decibel_reduction: 40
+    #               duration: 0.0s
+    #         - wait_until:
+    #             media_player.is_announcing: external_media_player
+    #         - delay: 0.75s
+    #         - media_player.volume_set:
+    #             id: external_media_player
+    #             volume: !lambda "return id(announce_volume).state / 100.0;"
+    #         - wait_until:
+    #             - not:
+    #                 media_player.is_announcing: external_media_player
+    #         - mixer_speaker.apply_ducking:
+    #                   id: media_mixer_input
+    #                   decibel_reduction: 0
+    #                   duration: 1.0s
+    #         - media_player.volume_set:
+    #             id: external_media_player
+    #             volume: !lambda "return id(current_volume);"
+    #         - light.turn_off:
+    #             id: rgb_front_led
+    #         - lambda: id(announcement_triggered) = false;
 
-number:
-  - platform: template
-    name: ${friendly_name} Announce Volume
-    id: announce_volume
-    icon: mdi:volume-source
-    unit_of_measurement: "%"
-    min_value: 0
-    max_value: 100
-    step: 1
-    restore_value: true
-    initial_value: 50
-    optimistic: true
+    # on_state:
+    #   if:
+    #     condition:
+    #       and:
+    #         - lambda: return (!id(announcement_triggered));
+    #         - not:
+    #             media_player.is_announcing: external_media_player
+    #     then:
+    #       - mixer_speaker.apply_ducking:
+    #           id: media_mixer_input
+    #           decibel_reduction: 0
+    #           duration: 1.0s
+
+# number:
+#   - platform: template
+#     name: ${friendly_name} Announce Volume
+#     id: announce_volume
+#     icon: mdi:volume-source
+#     unit_of_measurement: "%"
+#     min_value: 0
+#     max_value: 100
+#     step: 1
+#     restore_value: true
+#     initial_value: 50
+#     optimistic: true
