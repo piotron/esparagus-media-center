@@ -39,9 +39,6 @@ text_sensor:
     type: album
     name: Album
 
-http_request:
-  buffer_size_rx: 3072
-
 sendspin:
   id: sendspin_hub
   task_stack_in_psram: ${task_stack_in_psram}
